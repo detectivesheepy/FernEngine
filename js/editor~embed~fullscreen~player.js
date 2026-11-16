@@ -10624,9 +10624,7 @@ class MenuBar extends react__WEBPACK_IMPORTED_MODULE_7___default.a.Component {
           reader.readAsDataURL(blob);
         })).then(dataUri => {
           if (popup.closed) return;
-          const betterStagesUrl = new URL('https://opencat-scratch.github.io/betterstages/');
-          betterStagesUrl.searchParams.set('hash', dataUri);
-          popup.location.href = betterStagesUrl.href;
+          popup.location.href = 'https://opencat-scratch.github.io/betterstages/?hash='.concat(dataUri.replace(/\+/g, '%2B'));
           popup.opener = null;
         }).catch(showError);
       }
