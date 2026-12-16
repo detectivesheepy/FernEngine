@@ -10745,7 +10745,7 @@ class MenuBar extends react__WEBPACK_IMPORTED_MODULE_7___default.a.Component {
     })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement(_menu_menu_jsx__WEBPACK_IMPORTED_MODULE_18__["MenuSection"], null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement(_menu_menu_jsx__WEBPACK_IMPORTED_MODULE_18__["MenuItem"], {
       onClick: this.props.onClickSettings
     }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement(react_intl__WEBPACK_IMPORTED_MODULE_3__["FormattedMessage"], {
-      defaultMessage: "Advanced Settings",
+      defaultMessage: "Compiler Configuration",
       id: "tw.menuBar.moreSettings"
     }))))), this.props.onClickAddonSettings && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement("div", {
       className: classnames__WEBPACK_IMPORTED_MODULE_0___default()(_menu_bar_css__WEBPACK_IMPORTED_MODULE_36___default.a.menuBarItem, _menu_bar_css__WEBPACK_IMPORTED_MODULE_36___default.a.hoverable),
@@ -10759,7 +10759,7 @@ class MenuBar extends react__WEBPACK_IMPORTED_MODULE_7___default.a.Component {
       className: classnames__WEBPACK_IMPORTED_MODULE_0___default()(_menu_bar_css__WEBPACK_IMPORTED_MODULE_36___default.a.menuBarItem, _menu_bar_css__WEBPACK_IMPORTED_MODULE_36___default.a.hoverable),
       onMouseUp: this.props.onClickSettings
     }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement("div", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement(react_intl__WEBPACK_IMPORTED_MODULE_3__["FormattedMessage"], {
-      defaultMessage: "Advanced",
+      defaultMessage: "Compiler",
       id: "tw.menuBar.advanced"
     })))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_7___default.a.createElement(_divider_divider_jsx__WEBPACK_IMPORTED_MODULE_14__["default"], {
       className: classnames__WEBPACK_IMPORTED_MODULE_0___default()(_menu_bar_css__WEBPACK_IMPORTED_MODULE_36___default.a.divider)
@@ -15201,7 +15201,7 @@ const messages = Object(react_intl__WEBPACK_IMPORTED_MODULE_1__["defineMessages"
   },
   openSettingsMessage: {
     "id": "tw.openAdvanced",
-    "defaultMessage": "Open advanced settings"
+    "defaultMessage": "Open compiler settings"
   }
 });
 const enableSettingsButton = new URLSearchParams(location.search).has('settings-button');
@@ -16921,7 +16921,7 @@ const BufferedInput = Object(_forms_buffered_input_hoc_jsx__WEBPACK_IMPORTED_MOD
 const messages = Object(react_intl__WEBPACK_IMPORTED_MODULE_0__["defineMessages"])({
   title: {
     "id": "tw.settingsModal.title",
-    "defaultMessage": "Advanced Settings"
+    "defaultMessage": "Compiler Options"
   },
   help: {
     "id": "tw.settingsModal.help",
@@ -17193,7 +17193,7 @@ const StoreProjectOptions = _ref3 => {
   })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_2___default.a.createElement("p", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_2___default.a.createElement(react_intl__WEBPACK_IMPORTED_MODULE_0__["FormattedMessage"]
   // eslint-disable-next-line max-len
   , {
-    defaultMessage: "Stores the selected settings in the project so they will be automatically applied when PenguinMod loads this project. Warp timer and disable compiler will not be saved.",
+    defaultMessage: "Stores the selected settings in the project so they will be automatically applied when the FernEngine compiler loads this Scratch3 project. The warp timer and disable compiler settings are client-side and will not be saved.",
     id: "tw.settingsModal.storeProjectOptionsHelp"
   }))));
 };
@@ -29939,7 +29939,99 @@ const projectData = translateFunction => {
       variables: {},
       lists: {},
       broadcasts: {},
-      blocks: {},
+      blocks: {
+        'starterHat0001': {
+          opcode: 'event_whenflagclicked',
+          next: 'starterRepeat1',
+          parent: null,
+          inputs: {},
+          fields: {},
+          shadow: false,
+          topLevel: true,
+          x: 100,
+          y: 100
+        },
+        'starterRepeat1': {
+          opcode: 'control_repeat',
+          next: 'starterForever',
+          parent: 'starterHat0001',
+          inputs: {
+            TIMES: [1, [6, '10']],
+            SUBSTACK: [2, 'starterTurnLeft']
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        },
+        'starterTurnLeft': {
+          opcode: 'motion_turnleft',
+          next: null,
+          parent: 'starterRepeat1',
+          inputs: {
+            DEGREES: [1, [6, '-7.5']]
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        },
+        'starterForever': {
+          opcode: 'control_forever',
+          next: null,
+          parent: 'starterRepeat1',
+          inputs: {
+            SUBSTACK: [2, 'starterRepeat2']
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        },
+        'starterRepeat2': {
+          opcode: 'control_repeat',
+          next: 'starterRepeat3',
+          parent: 'starterForever',
+          inputs: {
+            TIMES: [1, [6, '10']],
+            SUBSTACK: [2, 'starterTurnRight1']
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        },
+        'starterTurnRight1': {
+          opcode: 'motion_turnright',
+          next: null,
+          parent: 'starterRepeat2',
+          inputs: {
+            DEGREES: [1, [6, '15']]
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        },
+        'starterRepeat3': {
+          opcode: 'control_repeat',
+          next: null,
+          parent: 'starterForever',
+          inputs: {
+            TIMES: [1, [6, '10']],
+            SUBSTACK: [2, 'starterTurnRight2']
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        },
+        'starterTurnRight2': {
+          opcode: 'motion_turnright',
+          next: null,
+          parent: 'starterRepeat3',
+          inputs: {
+            DEGREES: [1, [6, '15']]
+          },
+          fields: {},
+          shadow: false,
+          topLevel: false
+        }
+      },
       comments: {},
       currentCostume: 0,
       costumes: [{
