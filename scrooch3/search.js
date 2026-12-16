@@ -30,7 +30,7 @@
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-label', 'Search');
-    dialog.style.cssText = 'width:750px;height:700px;max-width:90vw;max-height:90vh;display:flex';
+    dialog.style.cssText = 'width:758px;height:auto;box-sizing:border-box;max-width:90vw;max-height:90vh;display:flex';
 
     const box = document.createElement('div');
     box.className = 'box_box_2jjDp';
@@ -68,12 +68,12 @@
 
     const body = document.createElement('div');
     body.className = 'settings-modal_body_cAUJ0 box_box_2jjDp';
-    body.style.cssText = 'display:flex;padding:0;overflow:hidden;flex:1 1 auto;min-height:0';
+    body.style.cssText = 'display:flex;padding:0;overflow:hidden;flex:0 0 auto';
 
     iframe = document.createElement('iframe');
     iframe.title = 'FernSearch';
     iframe.src = new URL('FernSearch.html', document.baseURI).href;
-    iframe.style.cssText = 'display:block;width:100%;height:100%;border:0;background:#000';
+    iframe.style.cssText = 'display:block;width:100%;height:auto;aspect-ratio:4 / 3;flex:0 0 auto;border:0;background:#000';
 
     body.appendChild(iframe);
     box.append(header, body);
