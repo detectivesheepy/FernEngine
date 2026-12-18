@@ -126,4 +126,10 @@
     subtree: true
   });
   addSearchButton();
+
+  if (document.readyState === 'complete') {
+    openSearch();
+  } else {
+    window.addEventListener('load', openSearch, { once: true });
+  }
 })();
