@@ -188,6 +188,13 @@
       .__react_component_tooltip.place-right::after {
         border-right-color: ${navColor} !important;
       }
+      .delete-button_delete-button-visible_kym6v,
+      .close-button_small_3BsRW {
+        background-color: ${navColor} !important;
+      }
+      .delete-button_delete-button-visible_kym6v {
+        box-shadow: 0 0 0 2px ${outlineColor} !important;
+      }
     `;
     document.head.appendChild(styleEl);
   }
