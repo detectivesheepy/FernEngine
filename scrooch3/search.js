@@ -120,6 +120,20 @@
     compilerButton.after(button);
   }
 
+  function shouldOpenSearchOnLoad() {
+    const pageName = window.location.pathname.split('/').pop().toLowerCase();
+    if (pageName === 'editor.html') return false;
+    if (pageName && pageName !== 'index.html') return false;
+
+    if (/^#\/?\d+/.test(window.location.hash)) return false;
+    if (/^[?&]?\d+/.test(window.location.search)) return false;
+
+    const projectUrl = new URLSearchParams(window.location.search).get('project_url');
+    if (projectUrl) return false;
+
+    return true;
+  }
+
   window.addEventListener('message', handleMessage);
   new MutationObserver(addSearchButton).observe(document.documentElement, {
     childList: true,
@@ -127,9 +141,11 @@
   });
   addSearchButton();
 
-  if (document.readyState === 'complete') {
-    openSearch();
-  } else {
-    window.addEventListener('load', openSearch, { once: true });
+  if (shouldOpenSearchOnLoad()) {
+    if (document.readyState === 'complete') {
+      openSearch();
+    } else {
+      window.addEventListener('load', openSearch, { once: true });
+    }
   }
 })();
