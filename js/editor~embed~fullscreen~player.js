@@ -24760,9 +24760,31 @@ class SpriteLibrary extends react__WEBPACK_IMPORTED_MODULE_2___default.a.PureCom
     super(props);
     lodash_bindall__WEBPACK_IMPORTED_MODULE_0___default()(this, ['handleItemSelect']);
   }
-  handleItemSelect(item) {
+  async handleItemSelect(item) {
     // Randomize position of library sprite
     Object(_lib_randomize_sprite_position__WEBPACK_IMPORTED_MODULE_6__["default"])(item);
+    if (item.name === 'Kasane Teto' && item.rawURL) {
+      try {
+        const response = await fetch(item.rawURL);
+        if (!response.ok) throw new Error('Could not load Kasane Teto image');
+        const buffer = await response.arrayBuffer();
+        const storage = this.props.vm.runtime.storage;
+        const sprite = JSON.parse(JSON.stringify(item));
+        sprite.costumes[0].bitmapResolution = 1;
+        sprite.costumes[0].rotationCenterX = 150;
+        sprite.costumes[0].rotationCenterY = 150;
+        sprite.costumes[0].asset = {
+          assetType: storage.AssetType.ImageBitmap,
+          dataFormat: storage.DataFormat.PNG,
+          data: Array.from(new Uint8Array(buffer))
+        };
+        await this.props.vm.addSprite(JSON.stringify(sprite));
+        this.props.onActivateBlocksTab();
+        return;
+      } catch (error) {
+        _lib_log__WEBPACK_IMPORTED_MODULE_21__["default"].error(error);
+      }
+    }
     this.props.vm.addSprite(JSON.stringify(item)).then(() => {
       this.props.onActivateBlocksTab();
     });
