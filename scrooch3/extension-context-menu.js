@@ -80,7 +80,7 @@
       ? ' ' + affectedItems + ' script stack(s) or monitor(s) using this extension will also be removed.'
       : '';
 
-    if (!window.confirm('Remove the ' + (category.name || id) + ' extension from this project?' + warning)) {
+    if (!window.confirm('Delete the ' + (category.name || id) + ' extension from this project?' + warning)) {
       return;
     }
 
@@ -129,7 +129,7 @@
       'padding:4px',
       'border:1px solid rgba(0,0,0,.2)',
       'border-radius:4px',
-      'background:var(--ui-white,#fff)',
+      'background:var(--ui-black,#111111)',
       'box-shadow:0 2px 8px rgba(0,0,0,.25)',
       'font:13px "Helvetica Neue",Helvetica,Arial,sans-serif',
       'color:var(--text-primary,#575e75)'
@@ -140,7 +140,7 @@
     const removeButton = document.createElement('button');
     removeButton.type = 'button';
     removeButton.setAttribute('role', 'menuitem');
-    removeButton.textContent = 'Remove extension';
+    removeButton.textContent = 'Delete extension';
     removeButton.style.cssText = 'display:block;width:100%;padding:8px 10px;border:0;border-radius:3px;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit';
     removeButton.addEventListener('mouseenter', () => {
       removeButton.style.background = 'var(--ui-black-transparent,rgba(0,0,0,.1))';
