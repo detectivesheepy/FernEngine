@@ -1,3 +1,5 @@
+# FernEngine External Services
+
 | Service | URL | Where used | Why it is used |
 |---|---|---|---|
 | **TurboWarp Trampoline** | https://trampoline.turbowarp.org | Editor, fullscreen, embed, credits, player, and DNS prefetch links | Fetches project metadata, studio project lists, thumbnails, user avatars, and proxies Scratch project data. |
