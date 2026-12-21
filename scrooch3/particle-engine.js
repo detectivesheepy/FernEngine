@@ -20,7 +20,11 @@
 
       const icon = createCircleIcon(category.color1);
       category.menuIconURI = icon;
-      category.blockIconURI = icon;
+      delete category.blockIconURI;
+      for (const block of category.blocks || []) {
+        delete block.blockIconURI;
+        if (block.info) delete block.info.blockIconURI;
+      }
 
       const menuItem = Array.from(document.querySelectorAll('.scratchCategoryMenuItem'))
         .find(item => item.className.includes(`scratchCategoryId-${extensionID}`));
@@ -31,6 +35,10 @@
         iconElement.style.backgroundPosition = 'center';
         iconElement.style.backgroundRepeat = 'no-repeat';
       }
+    }
+
+    if (typeof vm.runtime.resetAllCaches === 'function') {
+      vm.runtime.resetAllCaches();
     }
   }
 
@@ -265,6 +273,8 @@
     }
 
     applyPreloadedExtensionIcons(vm);
+    vm.runtime.emit('BLOCKSINFO_UPDATE');
+    vm.runtime.emit('TOOLBOX_EXTENSIONS_NEED_UPDATE');
   }
 
   function attachToVM() {
