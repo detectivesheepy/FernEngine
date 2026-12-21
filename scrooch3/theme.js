@@ -1,6 +1,35 @@
 (function () {
   // Set your main color here
   const navColor = '#008000'; // Background
+
+  function renameMyBlocksCategory() {
+    if (window.vm && window.vm.runtime) {
+      const categories = window.vm.runtime._blockInfo;
+      if (Array.isArray(categories)) {
+        for (const category of categories) {
+          if (
+            category.id === 'procedures' ||
+            category.id === 'myBlocks' ||
+            category.name === 'My Blocks'
+          ) {
+            category.name = 'Functions';
+          }
+        }
+      }
+    }
+
+    for (const label of document.querySelectorAll('.scratchCategoryMenuItemLabel')) {
+      if (label.textContent.trim() === 'My Blocks') {
+        label.textContent = 'Functions';
+      }
+    }
+
+    for (const label of document.querySelectorAll('.blocklyFlyoutLabelText')) {
+      if (label.textContent.trim() === 'My Blocks') {
+        label.textContent = 'Functions';
+      }
+    }
+  }
   
   // Darken a hex color by a percentage (0-1)
   function darkenColor(hex, amount = 0.25) {
@@ -18,6 +47,7 @@
   const outlineColor = darkenColor(navColor, 0.4);     // for main button outlines
 
   function applyColors() {
+    renameMyBlocksCategory();
     // Navbar
     document.querySelectorAll('div.menu-bar_menu-bar_JcuHF.box_box_2jjDp')
       .forEach(el => el.style.backgroundColor = navColor);

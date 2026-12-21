@@ -23114,8 +23114,8 @@ __webpack_require__.r(__webpack_exports__);
 const getProjectTitleFromFilename = fileInputFilename => {
   if (!fileInputFilename) return '';
   // only parse title with valid project extensions
-  // (.ali, .sb, .sb2, and .sb3)
-  const matches = fileInputFilename.match(/^(.*)\.(?:ali|sb[23]?)$/i);
+  // (.ali, .pmp, .sb, .sb2, and .sb3)
+  const matches = fileInputFilename.match(/^(.*)\.(?:ali|pmp|sb[23]?)$/i);
   if (!matches) return '';
   return matches[1].substring(0, 100); // truncate project title to max 100 chars
 };
@@ -34462,7 +34462,7 @@ const SBFileUploaderHOC = function SBFileUploaderHOC(WrappedComponent) {
       } else {
         // create <input> element and add it to DOM
         this.inputElement = document.createElement('input');
-        this.inputElement.accept = '.ali,.sb,.sb2,.sb3';
+        this.inputElement.accept = '.ali,.pmp,.sb,.sb2,.sb3';
         this.inputElement.style = 'display: none;';
         this.inputElement.type = 'file';
         this.inputElement.onchange = this.handleChange; // connects to step 3
@@ -34485,6 +34485,12 @@ const SBFileUploaderHOC = function SBFileUploaderHOC(WrappedComponent) {
       if (thisFileInput.files) {
         // Don't attempt to load if no file was selected
         this.fileToUpload = thisFileInput.files[0];
+        if (/\.pmp$/i.test(this.fileToUpload.name)) {
+          // PMP support is based on the project container format and is not
+          // a guarantee that all PenguinMod-specific features will work.
+          // eslint-disable-next-line no-alert
+          alert('PenguinMod Project Compatibility Warning\n\nThis .pmp project has limited compatibility in FernEngine. Some PenguinMod-specific blocks, extensions, assets, or features may be missing or behave differently.');
+        }
 
         // If user owns the project, or user has changed the project,
         // we must confirm with the user that they really intend to
@@ -34536,8 +34542,8 @@ const SBFileUploaderHOC = function SBFileUploaderHOC(WrappedComponent) {
     getProjectTitleFromFilename(fileInputFilename) {
       if (!fileInputFilename) return '';
       // only parse title with valid project extensions
-      // (.ali, .sb, .sb2, and .sb3)
-      const matches = fileInputFilename.match(/^(.*)\.(?:ali|sb[23]?)$/i);
+      // (.ali, .pmp, .sb, .sb2, and .sb3)
+      const matches = fileInputFilename.match(/^(.*)\.(?:ali|pmp|sb[23]?)$/i);
       if (!matches) return '';
       return matches[1].substring(0, 100); // truncate project title to max 100 chars
     }
@@ -35458,7 +35464,7 @@ const showOpenFilePicker = async () => {
     types: [{
       description: 'Scratch Project',
       accept: {
-        'application/x.scratch.sb3': ['.ali', '.sb', '.sb2', '.sb3']
+        'application/x.scratch.sb3': ['.ali', '.pmp', '.sb', '.sb2', '.sb3']
       }
     }]
   });
