@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FernEngine - Home</title>
+  <style>
+    :root {
+      --brand-color: #008000; /* Change this to your mod's main color */
+      --brand-dark: #002b00;
+      --bg-color: #111111;
+      --panel-bg: #161616;
+      --border-color: #333333;
+      --text-main: #ffffff;
+      --text-muted: #b3b3b3;
+      --menu-bar-height: 50px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    /* 50px Top Menu Bar */
+    .menu-bar {
+      height: var(--menu-bar-height);
+      background-color: var(--brand-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 13px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .menu-link:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Full-Width Hero Banner */
+    .hero-banner {
+      background-color: var(--brand-color);
+      padding: 36px 24px;
+      width: 100%;
+    }
+
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .hero-text {
+      flex: 1;
+    }
+
+    .hero-text h1 {
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .hero-text p {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 24px;
+    }
+
+    .hero-text a.inline-link {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .try-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #ffffff;
+      color: var(--brand-color);
+      font-weight: bold;
+      font-size: 15px;
+      padding: 12px 22px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: transform 0.1s ease;
+    }
+
+    .try-btn:hover {
+      background-color: #f0f0f0;
+    }
+
+    /* Right Side Video / Showcase Box */
+    .hero-media {
+      width: 460px;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .hero-media video,
+    .hero-media iframe,
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+      display: block;
+    }
+
+    /* Action Buttons Row */
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 24px auto 16px auto;
+      padding: 0 16px;
+    }
+
+    .nav-pill {
+      background-color: var(--brand-color);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-pill:hover {
+      background-color: var(--brand-dark);
+    }
+
+    /* Scratch Note */
+    .scratch-note {
+      text-align: center;
+      font-style: italic;
+      font-size: 13px;
+      color: #dddddd;
+      margin-bottom: 24px;
+      padding: 0 16px;
+    }
+
+    /* Two-Column Bottom Feed (What's New + News) */
+    .feed-container {
+      max-width: 2000px;
+      padding: 0 16px;
+      display: center;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      width: fit-content; /* Shrinks the box to fit its content so it centers properly */
+
+    }
+
+    .feed-box {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .feed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .feed-header a {
+      color: #4d6bff;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    /* Featured Project Preview */
+    .featured-project {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background-color: #333;
+    }
+
+    .project-title {
+      color: #4d6bff;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .project-author {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .project-stage {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #222;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .project-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* News Box */
+    .news-content h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .news-content p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e0e0e0;
+      margin-bottom: 10px;
+    }
+
+    .news-content a {
+      color: #4d6bff;
+      text-decoration: none;
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+      .feed-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar (Exact 50px Editor Height) -->
+  <header class="menu-bar">
+    <div class="menu-left">
+      <a href="./index.html" class="logo"><img src="static/other/fulllogo.png" alt="FernEngine" height="40"></a>
+      <a href="./editor.html" class="menu-link">Create</a>
+      <a href="./addons.html" class="menu-link">Addons</a>
+    </div>
+    <div class="menu-left">
+      <a href="https://github.com" target="_blank" class="menu-link">GitHub</a>
+    </div>
+  </header>
+
+  <!-- Big Hero Banner -->
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1><b>The middleground for upcoming developers</b></h1>
+        <p>FernEngine is a platform for transitioning from Scratch to something more advanced like GODOT. Edit the compiler, upgrade your editor, or practice other languages within blocks to improve your skills and get ready for your next step.</p>
+        <a href="./editor.html" class="try-btn">
+          <!-- Simple Editor Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 5h18v14H3V5zm2 2v10h14V7H5zm2 2h4v2H7V9zm0 4h6v2H7v-2z"/>
+          </svg>
+          Try it out
+        </a>
+      </div>
+
+      <!-- Right-side Video / Showcase Box -->
+      <div class="hero-media">
+        <!-- Option A: Autoplay looping video -->
+        <video src="./likealight_1080p.mp4" autoplay loop muted playsinline><source src="./likealight_1080p.mp4" type="video/mp4"></video>
+        <!-- Option B: Replace the <video> tag above with a YouTube <iframe> if preferred -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Row of Buttons Underneath -->
+  <div class="action-buttons">
+    <a href="./packager.html/" class="nav-pill">Packager</a>
+    <a href="./credits.html" class="nav-pill">Credits</a>
+    <a href="./addons.html" class="nav-pill">Addons</a>
+    <a href="https://github.com/detectivesheepy/FernEngine" target="_blank" class="nav-pill">GitHub</a>
+    <a href="https://ko-fi.com/lorenzofr" class="nav-pill">Donate</a>
+  </div>
+
+  <!-- Scratch Disclaimer Note -->
+  <p class="scratch-note">
+  </p>
+
+  <!-- Two-Column Bottom Section -->
+  <div class="feed-container">
+    <!-- Left Box: Featured / What's New -->
+    
+
+    <!-- Right Box: News / Changelog -->
+    <div class="feed-box">
+      <div class="feed-header">
+        <span>News</span>
+      </div>
+      <div class="news-content">
+        <h2>Welcome to FernEngine!</h2>
+        <p>We just launched our new homepage and added custom blocks to the editor.</p>
+        <p>Check out the new extensions inside the editor!</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
