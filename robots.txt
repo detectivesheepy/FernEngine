@@ -1,3 +1,57 @@
+# ==========================================
+# 1. BLOCK AI MODEL TRAINING & DATASET SCRAPERS
+# ==========================================
+
+# Shared industry AI training opt-out (IETF AIPREF)
+User-Agent: __usage_ai-training
+Disallow: /
+
+# OpenAI Training
+User-agent: GPTBot
+Disallow: /
+
+# Anthropic Training
+User-agent: ClaudeBot
+Disallow: /
+User-agent: anthropic-ai
+Disallow: /
+
+# Google AI Training (does NOT block Google Search)
+User-agent: Google-Extended
+Disallow: /
+
+# Apple AI Training (does NOT block Spotlight/Siri search)
+User-agent: Applebot-Extended
+Disallow: /
+
+# Meta & Common Crawl Datasets
+User-agent: Meta-ExternalAgent
+Disallow: /
+User-agent: CCBot
+Disallow: /
+User-agent: Bytespider
+Disallow: /
+
+# ==========================================
+# 2. ALLOW SEARCH ENGINES & AI SEARCH/CITATION BOTS
+# ==========================================
+
+# OpenAI Search & Live User Lookups
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic Search & Live User Lookups
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+
+# Perplexity Search/Citations
+User-agent: PerplexityBot
+Allow: /
+
+# Standard Search Engines (Google, Bing, DuckDuckGo, etc.)
 User-agent: *
-Allow: /*/embed
-Allow: /embed
+Allow: /
