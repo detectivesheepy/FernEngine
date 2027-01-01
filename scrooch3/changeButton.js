@@ -7,24 +7,89 @@
 
   function installRendererOverlaySupport() {
     const renderer = window.vm?.renderer;
-    if (!renderer || typeof renderer.addOverlay === "function") return true;
+    if (!renderer) return false;
 
-    renderer.addOverlay = function (element, mode) {
-      const stage = findStageElement();
-      if (!stage) return null;
+    if (!renderer.__fernOverlayCompatibility) {
+      renderer.__fernOverlayCompatibility = true;
+      renderer._fernOverlays = new Map();
 
-      stage.style.position = "relative";
-      element.dataset.fernOverlayMode = mode || "manual";
-      element.style.position = "absolute";
-      element.style.zIndex = "20";
-      element.style.pointerEvents = "auto";
-      stage.appendChild(element);
-      return element;
-    };
+      renderer.addOverlay = function (element, mode) {
+        const stage = findStageElement();
+        if (!stage) return null;
 
-    renderer.removeOverlay = function (element) {
-      if (element?.parentElement) element.parentElement.removeChild(element);
-    };
+        stage.style.position = "relative";
+        element.dataset.fernOverlayMode = mode || "manual";
+        element.style.position = "absolute";
+        element.style.zIndex = "20";
+
+        let host = null;
+        if ((mode || "manual") === "scale-centered") {
+          host = document.createElement("div");
+          host.dataset.fernOverlayHost = "true";
+          host.style.position = "absolute";
+          host.style.left = "50%";
+          host.style.top = "50%";
+          host.style.width = "0";
+          host.style.height = "0";
+          host.style.zIndex = "20";
+          host.appendChild(element);
+          stage.appendChild(host);
+        } else {
+          stage.appendChild(element);
+        }
+
+        const overlay = {
+          element,
+          host,
+          mode: mode || "manual"
+        };
+        overlay.mode = mode || "manual";
+        renderer._fernOverlays.set(element, overlay);
+        return overlay;
+      };
+
+      renderer.removeOverlay = function (element) {
+        const overlay = renderer._fernOverlays.get(element);
+        if (overlay?.host?.parentElement) {
+          overlay.host.parentElement.removeChild(overlay.host);
+        } else if (element?.parentElement) {
+          element.parentElement.removeChild(element);
+        }
+        renderer._fernOverlays.delete(element);
+      };
+
+      renderer._updateOverlays = function () {
+        const stage = findStageElement();
+        if (!stage) return;
+
+        stage.style.position = "relative";
+        for (const overlay of renderer._fernOverlays.values()) {
+          overlay.mode = overlay.mode || "manual";
+          if (overlay.mode === "scale-centered") {
+            if (!overlay.host?.isConnected) {
+              overlay.host = document.createElement("div");
+              overlay.host.dataset.fernOverlayHost = "true";
+              overlay.host.style.position = "absolute";
+              overlay.host.style.left = "50%";
+              overlay.host.style.top = "50%";
+              overlay.host.style.width = "0";
+              overlay.host.style.height = "0";
+              overlay.host.style.zIndex = "20";
+            }
+            if (overlay.element.parentElement !== overlay.host) {
+              overlay.host.appendChild(overlay.element);
+            }
+            if (overlay.host.parentElement !== stage) stage.appendChild(overlay.host);
+          } else {
+            if (overlay.host?.parentElement) overlay.host.parentElement.removeChild(overlay.host);
+            overlay.host = null;
+            if (overlay.element.parentElement !== stage) stage.appendChild(overlay.element);
+          }
+        }
+      };
+    } else {
+      renderer._updateOverlays?.();
+    }
 
     return true;
   }
@@ -32,6 +97,7 @@
   installRendererOverlaySupport();
   const rendererOverlayObserver = new MutationObserver(() => {
     installRendererOverlaySupport();
+    window.vm?.renderer?._updateOverlays?.();
   });
   rendererOverlayObserver.observe(document.documentElement, {
     childList: true,

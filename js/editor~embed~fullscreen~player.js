@@ -31870,7 +31870,7 @@ __webpack_require__.r(__webpack_exports__);
 }, {
   name: 'Iframe',
   extensionId: 'iframe',
-  extensionURL: 'extensions/Iframe.js',
+  extensionURL: 'https://fernengine.fyi/extensions/Iframe.js',
   iconURL: 'https://extensions.turbowarp.org/images/iframe.svg',
   description: 'Display webpages or HTML over the stage.',
   featured: true

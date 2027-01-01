@@ -273,8 +273,12 @@
     }
 
     applyPreloadedExtensionIcons(vm);
-    vm.runtime.emit('BLOCKSINFO_UPDATE');
-    vm.runtime.emit('TOOLBOX_EXTENSIONS_NEED_UPDATE');
+    window.setTimeout(() => {
+      const blockInfo = Array.isArray(vm.runtime._blockInfo) ? vm.runtime._blockInfo : [];
+      const normalized = blockInfo.every(info => info && info.customFieldTypes);
+      if (!normalized) return;
+      vm.runtime.emit('TOOLBOX_EXTENSIONS_NEED_UPDATE');
+    }, 100);
   }
 
   function attachToVM() {
