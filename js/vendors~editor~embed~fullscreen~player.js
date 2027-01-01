@@ -178050,6 +178050,7 @@ class Runtime extends EventEmitter {
   _convertButtonForScratchBlocks(buttonInfo) {
     // for now we only support these pre-defined callbacks handled in scratch-blocks
     const supportedCallbackKeys = ['MAKE_A_LIST', 'MAKE_A_PROCEDURE', 'MAKE_A_VARIABLE'];
+    supportedCallbackKeys.push(buttonInfo.func);
     if (supportedCallbackKeys.indexOf(buttonInfo.func) < 0) {
       log.error("Custom button callbacks not supported yet: ".concat(buttonInfo.func));
     }
@@ -182972,8 +182973,44 @@ const createUnsandboxedExtensionAPI = vm => new Promise(resolve => {
   global.Scratch = Object.assign({}, global.Scratch || {}, ScratchCommon);
   global.Scratch.vm = vm;
   global.Scratch.renderer = vm.runtime.renderer;
+  global.Scratch.extensions = global.Scratch.extensions || {};
+  global.Scratch.extensions.isPenguinMod = false;
+  global.Scratch.gui = {
+    getBlockly: () => Promise.resolve(global.ScratchBlocks || window.ScratchBlocks),
+    getVM: () => vm,
+    getRenderer: () => vm.runtime.renderer,
+    getReduxStore: () => window.ReduxStore,
+    refreshWorkspace: () => vm.refreshWorkspace()
+  };
+  global.Scratch.canOpenWindow = () => Promise.resolve(true);
+  global.Scratch.openWindow = (url, name) => {
+    const opened = window.open(url, name || "_blank");
+    return opened ? Promise.resolve(opened) : Promise.reject(new Error("Window was blocked"));
+  };
+  global.Scratch.canRedirect = () => Promise.resolve(true);
+  global.Scratch.redirect = url => {
+    window.location.assign(url);
+    return Promise.resolve();
+  };
+  global.Scratch.canRecordAudio = () => Promise.resolve(!!navigator.mediaDevices?.getUserMedia);
+  global.Scratch.canRecordVideo = () => Promise.resolve(!!navigator.mediaDevices?.getUserMedia);
+  global.Scratch.canReadClipboard = () => Promise.resolve(!!navigator.clipboard);
+  global.Scratch.canNotify = () => Promise.resolve("Notification" in window);
+  global.Scratch.canGeolocate = () => Promise.resolve("geolocation" in navigator);
+  global.Scratch.canEmbed = url => Promise.resolve(/^(https?:\/\/|data:text\/html(?:[;,])|blob:)/i.test(String(url || "")));
+  global.Scratch.canDownload = () => Promise.resolve(true);
+  global.Scratch.download = (url, name) => {
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name || "download";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    return Promise.resolve();
+  };
   global.Scratch.extensions = {
     unsandboxed: true,
+    isPenguinMod: false,
     register
   };
   global.ScratchExtensions = __webpack_require__(/*! ./tw-scratchx-compatibility-layer */ "./node_modules/scratch-vm/src/extension-support/tw-scratchx-compatibility-layer.js");

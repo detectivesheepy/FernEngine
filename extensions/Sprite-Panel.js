@@ -52,6 +52,8 @@
     lastChild.parentNode.insertBefore(clone, lastChild.nextElementSibling);
   }
   addBarItem();
+  if (Scratch.gui) Scratch.gui.openSpritePanel = initPanel;
+  window._fernSpritePanelOpen = initPanel;
 
   // Internal Helper Funcs
   function getTargets(incClones) {
@@ -95,18 +97,29 @@
   }
 
   function applyProperty(target, type, value) {
+    const numberValue = () => {
+      const parsed = parseFloat(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
     const stretchSet = (x, y) => {
-      if (isPM) target.setStretch(x ?? target.stretch[0], y ?? target.stretch[1]);
+      if (isPM) target.setStretch(x ?? target.stretch?.[0] ?? 100, y ?? target.stretch?.[1] ?? 100);
       else {
         const thisTarget = render._allDrawables[target.drawableID];
-        thisTarget.updateScale([x ?? thisTarget.scale[0], y ?? thisTarget.scale[1]]);
+        if (typeof target.setStretch === "function") {
+          target.setStretch(
+            x === null || x === undefined ? (target.stretch?.[0] ?? 100) : numberValue(),
+            y === null || y === undefined ? (target.stretch?.[1] ?? 100) : numberValue()
+          );
+        } else if (thisTarget) {
+          thisTarget.updateScale([x ?? thisTarget.scale[0], y ?? thisTarget.scale[1]]);
+        }
       }
     };
     const setter = {
-      x: x => target.setXY(x, target.y),
-      y: y => target.setXY(target.x, y),
-      size: size => target.setSize(size),
-      dir: direction => target.setDirection(direction),
+      x: x => target.setXY(parseFloat(x) || 0, target.y),
+      y: y => target.setXY(target.x, parseFloat(y) || 0),
+      size: size => target.setSize(parseFloat(size) || 100),
+      dir: direction => target.setDirection(parseFloat(direction) || 90),
       visible: visibility => target.setVisible(!!visibility),
       stchX: x => stretchSet(x, null),
       stchY: y => stretchSet(null, y),
@@ -133,9 +146,7 @@
 
   function refreshModal() {
     const modal = guiInfo.modalBody;
-    for (var i = modal.childNodes.length - 9; i--;) {
-      modal.childNodes[i].remove();
-    }
+    modal.querySelector(".SPspritePanel-columns")?.remove();
     guiInfo = {
       ...guiInfo,
       editableClones : [], targets : runtime.targets,
@@ -195,30 +206,59 @@
   }
 
   // Main GUI
-  function initPanel() {
-    ScratchBlocks.Procedures.createProcedureDefCallback_();
-    const isDark = isPM ? document.body.getAttribute("theme") === "dark" : ReduxStore.getState().scratchGui.theme.theme.gui === "dark";
-    // Clean Modal
-    const blockSpace = document.querySelector(`div[class^="custom-procedures_workspace_"]`);
-    blockSpace.remove();
-    const buttons = document.querySelector(`div[class*="custom-procedures_body_"]`);
-    const pmChilds = isPM ? 5 : 3;
-		for (var i = 0; i < pmChilds; i++) {
-    	buttons.removeChild(buttons.firstChild);
-		}
-    // Modify Closing Function
-    const closeBtn = document.querySelector(`div[class^="close-button_close-button_"]`);
-    const bgScreen = document.querySelector(`div[class^="ReactModal__Overlay ReactModal__Overlay--after-open modal_modal-overlay_"]`);
-    closeBtn.addEventListener("click", vm.refreshWorkspace);
-    // Set default styling to fit our stuffz, this is to fix the compact editor addon
-    const contentScreen = bgScreen.querySelector(`div[class*="custom-procedures_modal-content_"]`);
-    contentScreen.style.width = '700px';
-    contentScreen.style.margin = '50px auto';
-    bgScreen.addEventListener("click", vm.refreshWorkspace);
+  async function initPanel() {
+    document.getElementById("SPspritePanel-modal")?.remove();
+    const themeValue =
+      document.body.getAttribute("theme")
+      || document.documentElement.getAttribute("theme")
+      || ReduxStore?.getState?.()?.scratchGui?.theme?.theme?.gui
+      || null;
+    let isDark = themeValue === "dark";
+    if (!themeValue) {
+      try {
+        isDark = localStorage.getItem("tw:theme") === "dark";
+      } catch (_) {
+        isDark = false;
+      }
+    }
+
+    const bgScreen = document.createElement("div");
+    bgScreen.id = "SPspritePanel-modal";
+    bgScreen.style.cssText = "position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;";
+
+    const contentScreen = document.createElement("div");
+    contentScreen.style.cssText = `width:min(640px,calc(100vw - 40px));height:min(620px,calc(100vh - 80px));max-height:min(620px,calc(100vh - 80px));overflow:auto;box-sizing:border-box;background:${isDark ? "#282828" : "#fff"};border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.35);position:relative;padding:16px;color:${isDark ? "#fff" : "#575e75"};font-size:13px;`;
+
+    const title = document.createElement("div");
+    title.textContent = "Sprite Panel";
+    title.style.cssText = "font-size:18px;font-weight:700;text-align:center;padding:8px 32px 16px;";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "×";
+    closeBtn.type = "button";
+    closeBtn.style.cssText = "position:absolute;top:10px;right:14px;border:0;background:none;font-size:24px;cursor:pointer;color:inherit;";
+    closeBtn.addEventListener("click", () => {
+      bgScreen.remove();
+      vm.refreshWorkspace();
+    });
+
+    const buttons = document.createElement("div");
+    buttons.className = "SPspritePanel-body";
+    buttons.style.cssText = "min-height:300px;position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;";
+
+    contentScreen.append(title, closeBtn, buttons);
+    bgScreen.appendChild(contentScreen);
+    bgScreen.addEventListener("click", (event) => {
+      if (event.target === bgScreen) {
+        bgScreen.remove();
+        vm.refreshWorkspace();
+      }
+    });
+    document.body.appendChild(bgScreen);
 
     guiInfo = {
       ...guiInfo,
-      isDark : isPM ? document.body.getAttribute("theme") === "dark" : ReduxStore.getState().scratchGui.theme.theme.gui === "dark",
+      isDark,
       targets : runtime.targets, targetMenu : getTargets(guiInfo.incClones),
       lastSelect : runtime.targets[1], editableClones : [], modalBody : buttons
     };
@@ -228,8 +268,6 @@
     ];
 
     // Title and Target List
-    const title = document.querySelector(`div[class*="modal_header-item-title_"]`);
-    title.textContent = "Sprite Panel";
     createMenuList(guiInfo.targetMenu, buttons);
     ghostInputRemove(`[class*="removableTextInput"]`);
 
@@ -252,33 +290,70 @@
     clones.addEventListener("input", onClick("incClones"));
     fadeModal.addEventListener("input", onClick("fadeModal"));
 
-    buttons.append(
-      makeLabel("Order By Layer:", undefined, "translate(5%, -55%)"), layer,
-      makeLabel("Ascending:", undefined, "translate(5%, -55%)"), orderType
+    const settings = document.createElement("div");
+    settings.className = "panel settings";
+    settings.setAttribute("aria-label", "panel settings");
+    settings.style.cssText = `width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:2px solid ${isDark ? "#343434" : "#d9d9d9"};border-radius:5px;background:${isDark ? "#282828" : "#fff"};display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;`;
+
+    const settingsTitle = document.createElement("div");
+    settingsTitle.textContent = "panel settings";
+    settingsTitle.style.cssText = "width:100%;font-weight:700;margin-bottom:2px;";
+
+    const settingRow = (labelText, control) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:6px;min-width:150px;";
+      const label = document.createElement("span");
+      label.textContent = labelText;
+      label.style.cssText = "white-space:nowrap;";
+      control.style.transform = "none";
+      control.style.margin = "0";
+      row.append(label, control);
+      return row;
+    };
+
+    settings.append(
+      settingsTitle,
+      settingRow("Order By Layer:", layer),
+      settingRow("Ascending:", orderType),
+      settingRow("Include Clones:", clones),
+      settingRow("Hide Modal on Select:", fadeModal)
     );
-    buttons.appendChild(document.createElement("br"));
-    buttons.append(
-      makeLabel("Include Clones:", undefined, "translate(5%, -55%)"), clones,
-      makeLabel("Hide Modal on Select:", undefined, "translate(3%, -55%)"), fadeModal
-    );
+    buttons.appendChild(settings);
     selectTarget(guiInfo.lastSelect);
   }
 
   function createMenuList(targetArray, modal) {
     const isDark = guiInfo.isDark;
-    // Inner Titles
     const title1 = makeTitle("All Sprites");
     const title2 = makeTitle("Sprite Properties");
-
-    // Menu Name Container
     const listCon = createContain("sprites", isDark, true);
     for (let i = 0; i < targetArray.length; i++) {
       listCon.appendChild(makeMenuNameRow(targetArray[i], i, isDark, listCon));
     }
-    modal.insertBefore(createContain("items", isDark, false), modal.children[0]);
-    modal.insertBefore(listCon, modal.children[0]);
-    modal.insertBefore(title2, modal.children[0]);
-    modal.insertBefore(title1, modal.children[0]);
+    const itemsCon = createContain("items", isDark, false);
+
+    title2.style.width = "100%";
+    title2.style.margin = "0";
+    title1.style.width = "100%";
+    title1.style.margin = "0";
+    itemsCon.style.width = "calc(100% - 4px)";
+    itemsCon.style.margin = "0";
+    listCon.style.width = "calc(100% - 4px)";
+    listCon.style.margin = "0";
+
+    const leftColumn = document.createElement("div");
+    leftColumn.style.cssText = "width:47%;display:flex;flex-direction:column;gap:0;";
+    leftColumn.append(title2, itemsCon);
+
+    const rightColumn = document.createElement("div");
+    rightColumn.style.cssText = "width:47%;margin-left:6%;display:flex;flex-direction:column;gap:0;";
+    rightColumn.append(title1, listCon);
+
+    const columns = document.createElement("div");
+    columns.className = "SPspritePanel-columns";
+    columns.style.cssText = "width:100%;display:flex;align-items:flex-start;";
+    columns.append(leftColumn, rightColumn);
+    modal.insertBefore(columns, modal.children[0]);
 
     // Fix Long Clone Names
     for (let j = 0; j < guiInfo.editableClones.length; j++) {
@@ -363,8 +438,6 @@
       "x" : { newLine : false, img : true, type : "number", path : "x", name : "x" },
       "y" : { newLine : true, img : false, type : "number", path : "y", name : " y" },
       "size" : { newLine : true, img : true, type : "number", path : "size", name : "size" },
-      "stchX" : { newLine : false, img : true, type : "number", path : "stchX", name : "stretch x" },
-      "stchY" : { newLine : true, img : false, type : "number", path : "stchY", name : " y" },
       "dir" : { newLine : true, img : true, type : "number", path : "direction", name : "direction" },
       "visible" : { newLine : false, img : true, type : "checkbox", path : "visible", name : "show" },
       "layer" : { newLine : true, img : true, type : "number", path : "lay", name : "layer" },
@@ -380,7 +453,8 @@
         else if (path === "effects") return 0;
         else if (path.startsWith("stch")) {
           if (isPM) return target.stretch[path.endsWith("X") ? 0 : 1];
-          else return render._allDrawables[target.drawableID].scale[path.endsWith("X") ? 0 : 1];
+          if (target.stretch) return target.stretch[path.endsWith("X") ? 0 : 1];
+            return 100;
         } else return target[path];
       };
 
@@ -398,21 +472,43 @@
           input.value = Math.max(1, parseInt(input.value) + 1);
         }
       }
-      if (prop.img) valsCon.appendChild(makeImg(changeColor(
-        miniAssets[fixedKey], isDark ? "#fff" : "#808080"),
-        key, { width : "25", margin : "5px 3px 5px 3px" }
-      ));
+      const propertyRow = document.createElement("div");
+      propertyRow.style.cssText = "height:28px;min-height:28px;display:flex;align-items:center;width:100%;box-sizing:border-box;padding:2px 4px;overflow:hidden;";
+
+      if (prop.img) {
+        const icon = makeImg(changeColor(
+          miniAssets[fixedKey], isDark ? "#fff" : "#808080"),
+          key, { width : "25", margin : "0 5px 0 0" }
+        );
+        icon.style.flex = "0 0 25px";
+        propertyRow.appendChild(icon);
+      } else {
+        const iconSlot = document.createElement("div");
+        iconSlot.style.cssText = "width:25px;height:25px;flex:0 0 25px;margin-right:5px;";
+        propertyRow.appendChild(iconSlot);
+      }
+
+      const label = makeLabel(prop.name, undefined, "none");
+      label.style.cssText = "margin:0 6px 0 0;width:72px;min-width:72px;flex:0 0 72px;display:inline-block;text-align:left;";
+      propertyRow.appendChild(label);
 
       if (key === "effect") {
         let effects = Object.keys(target.effects);
         if (isPM) effects.splice(effects.indexOf("tintColor"), 1);
         drpd = makeInput(
-          "select", effects[0], { width : "100px", align : "center", translate : "translate(0%, -50%)" }, effects
+          "select", effects[0], { width : "92px", align : "center", translate : "none" }, effects
         );
-        valsCon.appendChild(drpd);
+        drpd.style.flex = "0 1 92px";
+        drpd.style.transform = "none";
+        drpd.style.margin = "0";
+        propertyRow.appendChild(drpd);
       }
-      valsCon.append(makeLabel(prop.name, undefined, "translate(0%, -60%)"), input);
-      if (prop.newLine) valsCon.appendChild(document.createElement("br"));
+      input.style.transform = "none";
+      input.style.margin = "0";
+      input.style.flex = key === "effect" ? "0 0 45px" : "0 1 65px";
+      if (key === "effect") input.style.marginLeft = "6px";
+      propertyRow.appendChild(input);
+      valsCon.appendChild(propertyRow);
       const setProp = () => {
         if (key === "effect") applyProperty(target, key, [drpd.value, input.value]);
         else applyProperty(target, key, input[prop.type === "checkbox" ? "checked" : "value"]);
@@ -458,7 +554,9 @@
   function createContain(clasS, darkGUI, scroll) {
     const box = document.createElement("div");
     box.classList.add(clasS);
-    box.style.overflow = scroll ? "scroll" : "hidden";
+    box.style.background = darkGUI ? "#282828" : "#fff";
+    box.style.color = darkGUI ? "#fff" : "#575e75";
+    box.style.overflow = clasS === "items" ? "hidden auto" : (scroll ? "scroll" : "hidden");
     box.style.overflowX = "hidden";
     box.style.display = "inline-block";
     box.style.width = "47%";
@@ -494,6 +592,13 @@
     input.style.transform = `${opts?.translate ?? "translate(0%, -45%)"}${type === "checkbox" ? " scale(1.3)" : ""}`;
     input.style.textAlign = opts?.align ?? "left";
     input.style.cursor = "pointer";
+    if (guiInfo.isDark) {
+      input.style.background = "#3a3a3a";
+      input.style.color = "#fff";
+      input.style.border = "1px solid #555";
+      input.style.borderRadius = "4px";
+      input.style.accentColor = "#4c97ff";
+    }
     return input;
   }
   
@@ -508,7 +613,8 @@
           {
             func: "openPanel",
             blockType: Scratch.BlockType.BUTTON,
-            text: "Open Sprite Panel"
+            text: "Open Sprite Panel",
+            hideFromPalette: true
           },
           {
             opcode: "save",

@@ -256,6 +256,29 @@
         ensureParticleCompatibility(vm);
       }
 
+      if (/Sprite-Panel\.js$/i.test(path) && manager._loadedExtensions?.has('SPspritePanel')) {
+        const runtime = vm.runtime;
+        const category = Array.isArray(runtime._blockInfo)
+          ? runtime._blockInfo.find(info => info && info.id === 'SPspritePanel')
+          : null;
+        if (category) {
+          for (const block of category.blocks || []) {
+            const opcode = block?.opcode ? `SPspritePanel_${block.opcode}` : null;
+            if (opcode) {
+              delete runtime._primitives[opcode];
+              delete runtime._hats[opcode];
+            }
+          }
+          const categoryIndex = runtime._blockInfo.indexOf(category);
+          if (categoryIndex !== -1) runtime._blockInfo.splice(categoryIndex, 1);
+        }
+        manager._loadedExtensions.delete('SPspritePanel');
+        document.querySelector('.scratchCategoryId-SPspritePanel')?.remove();
+        preloadedExtensionIDs.delete('SPspritePanel');
+        loadedURLs.delete(extensionURL);
+        vm.emitWorkspaceUpdate();
+      }
+
       loadingURLs.add(extensionURL);
       try {
         const loadedBefore = new Set(manager._loadedExtensions.keys());

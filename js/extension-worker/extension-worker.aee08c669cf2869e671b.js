@@ -1442,20 +1442,33 @@ const Scratch = {
   external,
   canFetch: () => Promise.resolve(true),
   fetch: (url, options) => fetch(url, options),
-  canOpenWindow: () => Promise.resolve(false),
-  openWindow: () => Promise.reject(new Error('Scratch.openWindow is not supported in FernEngine extensions')),
-  canRedirect: () => Promise.resolve(false),
-  redirect: () => Promise.reject(new Error('Scratch.redirect is not supported in FernEngine extensions')),
-  canRecordAudio: () => Promise.resolve(false),
-  canRecordVideo: () => Promise.resolve(false),
-  canReadClipboard: () => Promise.resolve(false),
-  canNotify: () => Promise.resolve(false),
-  canGeolocate: () => Promise.resolve(false),
+  canOpenWindow: () => Promise.resolve(true),
+  openWindow: (url, name) => {
+    const opened = globalThis.open ? globalThis.open(url, name || '_blank') : null;
+    return opened ? Promise.resolve(opened) : Promise.reject(new Error('Scratch.openWindow is not supported in FernEngine extensions'));
+  },
+  canRedirect: () => Promise.resolve(true),
+  redirect: url => Promise.resolve(globalThis.location ? globalThis.location.assign(url) : undefined),
+  canRecordAudio: () => Promise.resolve(true),
+  canRecordVideo: () => Promise.resolve(true),
+  canReadClipboard: () => Promise.resolve(true),
+  canNotify: () => Promise.resolve(true),
+  canGeolocate: () => Promise.resolve(true),
   canEmbed: (url) => Promise.resolve(
     /^(https?:\/\/|data:text\/html(?:[;,])|blob:)/i.test(String(url || ""))
   ),
-  canDownload: () => Promise.resolve(false),
-  download: () => Promise.reject(new Error('Scratch.download is not supported in FernEngine extensions')),
+  canDownload: () => Promise.resolve(true),
+  download: (url, name) => {
+    if (globalThis.document) {
+      const anchor = globalThis.document.createElement('a');
+      anchor.href = url;
+      anchor.download = name || 'download';
+      globalThis.document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    }
+    return Promise.resolve();
+  },
   translate
 };
 module.exports = Scratch;
