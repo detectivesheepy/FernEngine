@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!-- Allow search engines & snippets, block AI training -->
+    <meta name="robots" content="index, follow, noai, noimageai" />
+    <meta name="tdm-reservation" content="1" />
+
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google" value="notranslate">
+    <meta name="description" content="PenguinMod is a TurboWarp mod that was made to add tons of cool stuff to allow for crazy projects." />
+    <title>FernEngine - Game engine based off of TurboWarp</title>
+    <link rel="apple-touch-icon" href="static/other/icon.png">
+    <link rel="icon" type="image/x-icon" href="static/other/icon.png">
+    
+      <link rel="manifest" href="manifest.webmanifest">
+    
+    <style>
+      #splash {
+        position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: green;
+      }
+      .tw-loaded #splash, #splash-content { display: none; }
+      #splash[splash-theme="dark"] { background-color: #333; color: #fff; }
+      .loader_background_2DPrW { background-color: #008000 !important; }
+      [theme="dark"] .loader_background_2DPrW { background-color: #006400 !important; }
+      #splash-spinner:after {
+        content: " "; display: block; width: 64px; height: 64px;
+        border-radius: 50%; border: 6px solid; border-color: currentColor transparent currentColor transparent;
+        animation: splash-spinner 1.2s linear infinite;
+      }
+      @keyframes splash-spinner {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+    </style>
+    <link rel="dns-prefetch" href="https://trampoline.turbowarp.org/">
+    <link rel="dns-prefetch" href="https://projects.scratch.mit.edu/">
+    <link rel="dns-prefetch" href="https://assets.scratch.mit.edu/">
+  </head>
+  <body>
+    <!-- Elfsight Cookie Consent | Untitled Cookie Consent -->
+<script src="https://elfsightcdn.com/platform.js" async></script>
+<div class="elfsight-app-0619f2bb-9382-49d0-8d8d-f3b0d6b89d04" data-elfsight-app-lazy></div>
+    <div id="splash" aria-hidden="true">
+      <noscript>
+        <h1>Enable JavaScript</h1>
+      </noscript>
+      <div id="splash-content">
+        <div id="splash-spinner"></div>
+     </div>
+    </div>
+    <script>
+      (function() {
+        document.querySelector('#splash-content').style.display = 'block';
+        
+        try {var localTheme = localStorage.getItem('tw:theme');} catch (e) {}
+        if (localTheme ? localTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches) document.querySelector('#splash').setAttribute('splash-theme', 'dark');
+        
+      })();
+    </script>
+    <div id="app"></div>
+    <script src="scrooch3/theme.js"></script>
+    <script src="scrooch3/default.js"></script>
+    <script src="scrooch3/tidyui.js"></script>
+    <script src="scrooch3/home.js"></script>
+    <script src="scrooch3/changeButton.js"></script>
+  <script src="scrooch3/search.js?v=20261218"></script>
+  <script src="scrooch3/extension-context-menu.js"></script>
+  <script src="scrooch3/dotfern.js"></script>
+  <script src="js/kofi-topbar.js"></script>
+  <script src="js/vendors~addon-settings~credits~editor~embed~fullscreen~player.js"></script><script src="js/vendors~editor~embed~fullscreen~player.js"></script><script src="js/addon-settings~addons~editor~fullscreen~player.js"></script><script src="js/editor~embed~fullscreen~player.js"></script><script src="js/player.js"></script>
+  <script src="scrooch3/particle-engine.js"></script>
+</body>
+
+  
+  </html>

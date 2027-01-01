@@ -122,8 +122,8 @@
 
   function shouldOpenSearchOnLoad() {
     const pageName = window.location.pathname.split('/').pop().toLowerCase();
-    if (pageName === 'editor.html') return false;
-    if (pageName && pageName !== 'index.html') return false;
+    if (pageName === 'editor.html' || pageName === 'index.html') return false;
+    if (pageName && pageName !== 'studio.html') return false;
 
     if (/^#\/?\d+/.test(window.location.hash)) return false;
     if (/^[?&]?\d+/.test(window.location.search)) return false;
