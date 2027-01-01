@@ -3,6 +3,27 @@
   let resetPromise = null;
   let resetGeneration = 0;
 
+  function normalizeExtensionURL(extensionURL) {
+    if (typeof extensionURL !== "string") return extensionURL;
+    let normalized = extensionURL;
+    normalized = normalized.replace(
+      /^https?:\/\/lorenzo\.nya\.je\/FernEngine/i,
+      "https://fernengine.fyi"
+    );
+    normalized = normalized.replace(/^http:\/\/(?:[^/]+)/i, match => match.replace(/^http:/i, "https:"));
+    return normalized;
+  }
+
+  function installExtensionURLGuard(vm) {
+    const manager = vm?.extensionManager;
+    if (!manager || manager.__fernExtensionURLGuard) return;
+    const originalLoad = manager.loadExtensionURL;
+    manager.loadExtensionURL = function (extensionURL, forceUnsandboxed) {
+      return originalLoad.call(this, normalizeExtensionURL(extensionURL), forceUnsandboxed);
+    };
+    manager.__fernExtensionURLGuard = true;
+  }
+
   function ensureSpritePanelTopBar(vm) {
     if (!window._fernSpritePanelOpen) return false;
 
@@ -97,6 +118,7 @@
       window.setTimeout(attachAndReset, 25);
       return;
     }
+    installExtensionURLGuard(vm);
     if (resetPromise) return;
     resetPromise = resetSpritePanel(vm).finally(() => {
       resetPromise = null;

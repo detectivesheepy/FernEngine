@@ -20730,6 +20730,30 @@ const extensionCategoryTags = [{
     defaultMessage: 'Custom'
   }
 }, {
+  tag: 'online',
+  intlLabel: {
+    id: 'fern.extensionCategory.online',
+    defaultMessage: 'Online'
+  }
+}, {
+  tag: 'media',
+  intlLabel: {
+    id: 'fern.extensionCategory.media',
+    defaultMessage: 'Media'
+  }
+}, {
+  tag: 'graphics and 3d',
+  intlLabel: {
+    id: 'fern.extensionCategory.graphics3d',
+    defaultMessage: 'Graphics & 3D'
+  }
+}, {
+  tag: 'data and utilities',
+  intlLabel: {
+    id: 'fern.extensionCategory.dataUtilities',
+    defaultMessage: 'Data & Utilities'
+  }
+}, {
   tag: 'other',
   intlLabel: {
     id: 'fern.extensionCategory.other',
@@ -20748,7 +20772,25 @@ const extensionCategoryById = {
   ev3: 'hardware',
   boost: 'hardware',
   wedo2: 'hardware',
-  gdxfor: 'hardware'
+  gdxfor: 'hardware',
+  iframe: 'online',
+  BPixelCockatiel: 'online',
+  gemini: 'online',
+  penguinpedia: 'online',
+  text2speech: 'media',
+  translate: 'online',
+  jgWebsiteRequests: 'online',
+  jgJSON: 'data and utilities',
+  jgFiles: 'data and utilities',
+  jwUnite: 'data and utilities',
+  jwStructs: 'data and utilities',
+  jgPrism: 'data and utilities',
+  text: 'data and utilities',
+  music: 'media',
+  pen: 'graphics and 3d',
+  cst12293d: 'graphics and 3d',
+  griffpatch: 'graphics and 3d',
+  tw: 'programming languages'
 };
 class ExtensionLibrary extends react__WEBPACK_IMPORTED_MODULE_2___default.a.PureComponent {
   constructor(props) {
@@ -31877,7 +31919,7 @@ __webpack_require__.r(__webpack_exports__);
 }, {
   name: 'CST 3D',
   extensionId: 'cst12293d',
-  extensionURL: 'https://raw.githubusercontent.com/CST1229/turbowarp-extensions/3d/extensions/CST1229/3d.js',
+  extensionURL: 'https://cdn.jsdelivr.net/gh/CST1229/turbowarp-extensions@3d/extensions/CST1229/3d.js',
   iconURL: 'https://static.wikitide.net/pmodwiki/thumb/6/6a/3dextension.png/300px-3dextension.png',
   description: 'Add 3D to your projects. Made by CST.',
   featured: true
@@ -31896,16 +31938,9 @@ __webpack_require__.r(__webpack_exports__);
   description: "Use Google's brand-new Gemini AI technology (similar to ChatGPT) inside your projects.",
   featured: true
 }, {
-  name: 'FernEngine C# Bridge',
-  extensionId: 'nexuscsharp',
-  extensionURL: 'https://lorenzo.nya.je/FernEngine/static/other/FernEngineCSharpBridge.js',
-  iconURL: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4avBXoXNFujMgIhcxlORwDOwuREQ_77si6IwTydKLxw&s=10',
-  description: 'Add C# support to your projects',
-  featured: true
-}, {
   name: 'PenguinPedia',
   extensionId: 'penguinpedia',
-  extensionURL: 'https://lorenzo.nya.je/FernEngine/static/PenguinPedia.js',
+  extensionURL: 'https://fernengine.fyi/static/other/PenguinPedia.js',
   iconURL: 'https://ruby-devs.vercel.app/cdn/thumbnails/penguinpedia.webp',
   description: 'Get a lot of data from Wikipedia, like definitions and images!',
   featured: true
