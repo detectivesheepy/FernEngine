@@ -1,6 +1,5 @@
 [
-  "extensions/Particle-Engine.js",
   "extensions/Scenes.js",
-  "extensions/buttons.js",
-  "extensions/leaderboard.js"
+  "extensions/Particle-Engine.js",
+  "extensions/buttons.js"
 ]
