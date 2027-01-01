@@ -20810,8 +20810,156 @@ class ExtensionLibrary extends react__WEBPACK_IMPORTED_MODULE_2___default.a.Pure
     let url = item.extensionURL ? item.extensionURL : id;
     const isCustomURL = !item.disabled && !id;
     if (isCustomURL) {
-      // eslint-disable-next-line no-alert
-      url = prompt(this.props.intl.formatMessage(messages.extensionUrl));
+      const overlay = document.createElement('div');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-label', 'Custom Extension');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;';
+
+      const panel = document.createElement('div');
+      panel.style.cssText = 'width:min(460px,calc(100vw - 40px));height:min(340px,calc(100vh - 40px));box-sizing:border-box;padding:18px;border:4px solid rgba(255,255,255,.25);border-radius:8px;background:#282828;color:#fff;box-shadow:none;';
+      panel.style.padding = '0';
+      panel.style.overflow = 'hidden';
+
+      const closeOverlay = () => overlay.remove();
+
+      const titleBar = document.createElement('div');
+      titleBar.style.cssText = 'height:50px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;position:relative;background:#008800;color:#fff;border-bottom:1px solid rgba(255,255,255,.25);';
+
+      const title = document.createElement('div');
+      title.textContent = 'Load a Custom Extension';
+      title.style.cssText = 'font-size:18px;font-weight:700;text-align:center;';
+
+      titleBar.appendChild(title);
+
+      const closeTitleButton = document.createElement('button');
+      closeTitleButton.type = 'button';
+      closeTitleButton.setAttribute('aria-label', 'Close');
+      closeTitleButton.textContent = '×';
+      closeTitleButton.style.cssText = 'position:absolute;right:14px;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer;';
+      closeTitleButton.addEventListener('click', closeOverlay);
+      titleBar.appendChild(closeTitleButton);
+
+      const content = document.createElement('div');
+      content.style.cssText = 'box-sizing:border-box;height:calc(100% - 50px);padding:18px;';
+
+      const sourceButtons = document.createElement('div');
+      sourceButtons.style.cssText = 'display:flex;gap:8px;margin-bottom:12px;';
+
+      const textArea = document.createElement('textarea');
+      textArea.placeholder = 'Paste extension JavaScript here';
+      textArea.style.cssText = 'width:100%;height:220px;box-sizing:border-box;display:none;resize:vertical;border:1px solid #555;border-radius:6px;background:#333;color:#fff;padding:10px;font-family:monospace;';
+
+      const urlInput = document.createElement('input');
+      urlInput.type = 'url';
+      urlInput.placeholder = 'https://example.com/extension.js';
+      urlInput.style.cssText = 'width:100%;box-sizing:border-box;height:38px;display:none;border:1px solid #555;border-radius:6px;background:#333;color:#fff;padding:8px;';
+
+      let sourceMode = null;
+      const showMode = mode => {
+        sourceMode = mode;
+        textArea.style.display = mode === 'text' ? 'block' : 'none';
+        urlInput.style.display = mode === 'url' ? 'block' : 'none';
+        loadButton.textContent = mode === 'file' ? 'Choose .js File' : 'Load Extension';
+      };
+
+      const makeSourceButton = (text, mode) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = text;
+        button.style.cssText = 'flex:1;height:38px;border:1px solid #555;border-radius:6px;background:#3a3a3a;color:#fff;cursor:pointer;';
+        button.addEventListener('click', () => showMode(mode));
+        return button;
+      };
+
+      sourceButtons.append(
+        makeSourceButton('URL', 'url'),
+        makeSourceButton('File', 'file'),
+        makeSourceButton('Text', 'text')
+      );
+
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;margin-top:12px;';
+      const cancelButton = document.createElement('button');
+      cancelButton.type = 'button';
+      cancelButton.textContent = 'Cancel';
+      cancelButton.style.cssText = 'height:36px;padding:0 14px;border:1px solid #555;border-radius:6px;background:#333;color:#fff;cursor:pointer;';
+      cancelButton.addEventListener('click', closeOverlay);
+
+      const loadButton = document.createElement('button');
+      loadButton.type = 'button';
+      loadButton.textContent = 'Load Extension';
+      loadButton.style.cssText = 'height:36px;padding:0 14px;border:0;border-radius:6px;background:#008800;color:#fff;cursor:pointer;';
+
+      const loadSource = async () => {
+        let loadURL = null;
+        let fileName = null;
+        if (sourceMode === 'url') {
+          loadURL = urlInput.value.trim();
+          if (!loadURL) {
+            alert('Enter an extension URL.');
+            return;
+          }
+          loadURL = /^https?:\/\//i.test(loadURL) ? loadURL : `https://${loadURL}`;
+        } else if (sourceMode === 'text') {
+          const text = textArea.value.trim();
+          if (!text) {
+            alert('Paste extension JavaScript text.');
+            return;
+          }
+            loadURL = `data:text/javascript;charset=utf-8,${encodeURIComponent(text)}`;
+          fileName = 'pasted-extension.js';
+        } else if (sourceMode === 'file') {
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = '.js,text/javascript,application/javascript';
+          fileInput.style.display = 'none';
+          fileInput.addEventListener('change', () => {
+            const file = fileInput.files && fileInput.files[0];
+            fileInput.remove();
+            if (!file) return;
+            if (!file.name.toLowerCase().endsWith('.js')) {
+              alert('Please choose a JavaScript (.js) extension file.');
+              return;
+            }
+            file.text().then(source => {
+              const dataURL = `data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`;
+              return this.props.vm.extensionManager.loadExtensionURL(dataURL, true);
+            }).then(() => {
+              closeOverlay();
+              this.props.onCategorySelected(file.name);
+            }).catch(err => {
+              alert(err);
+            });
+          }, { once: true });
+          document.body.appendChild(fileInput);
+          fileInput.click();
+          return;
+        } else {
+          alert('Choose URL, File, or Text.');
+          return;
+        }
+
+        try {
+          await this.props.vm.extensionManager.loadExtensionURL(loadURL, true);
+          closeOverlay();
+          this.props.onCategorySelected(fileName || loadURL);
+        } catch (err) {
+          if (sourceMode === 'text') URL.revokeObjectURL(loadURL);
+          alert(err);
+        }
+      };
+      loadButton.addEventListener('click', loadSource);
+
+      actions.append(cancelButton, loadButton);
+      content.append(sourceButtons, urlInput, textArea, actions);
+      panel.append(titleBar, content);
+      overlay.appendChild(panel);
+      overlay.addEventListener('click', event => {
+        if (event.target === overlay) closeOverlay();
+      });
+      document.body.appendChild(overlay);
+      showMode('url');
+      return;
     }
     if (url && !item.disabled) {
       if (this.props.vm.extensionManager.isExtensionLoaded(id || url)) {
