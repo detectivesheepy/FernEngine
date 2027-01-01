@@ -31870,7 +31870,7 @@ __webpack_require__.r(__webpack_exports__);
 }, {
   name: 'Iframe',
   extensionId: 'iframe',
-  extensionURL: 'https://extensions.turbowarp.org/iframe.js',
+  extensionURL: 'extensions/Iframe.js',
   iconURL: 'https://extensions.turbowarp.org/images/iframe.svg',
   description: 'Display webpages or HTML over the stage.',
   featured: true

@@ -1,4 +1,43 @@
 (function () {
+  function findStageElement() {
+    return document.querySelector('[class*="stage_stage_"]')
+      || document.querySelector('[class*="stage-canvas-wrapper"]')
+      || document.querySelector('canvas')?.parentElement;
+  }
+
+  function installRendererOverlaySupport() {
+    const renderer = window.vm?.renderer;
+    if (!renderer || typeof renderer.addOverlay === "function") return true;
+
+    renderer.addOverlay = function (element, mode) {
+      const stage = findStageElement();
+      if (!stage) return null;
+
+      stage.style.position = "relative";
+      element.dataset.fernOverlayMode = mode || "manual";
+      element.style.position = "absolute";
+      element.style.zIndex = "20";
+      element.style.pointerEvents = "auto";
+      stage.appendChild(element);
+      return element;
+    };
+
+    renderer.removeOverlay = function (element) {
+      if (element?.parentElement) element.parentElement.removeChild(element);
+    };
+
+    return true;
+  }
+
+  installRendererOverlaySupport();
+  const rendererOverlayObserver = new MutationObserver(() => {
+    installRendererOverlaySupport();
+  });
+  rendererOverlayObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
   const style = document.createElement('style');
   style.textContent = `
     [class*="gui_tab_"] > img,

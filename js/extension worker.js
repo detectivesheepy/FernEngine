@@ -1486,7 +1486,9 @@ const Scratch = {
   canReadClipboard: () => Promise.resolve(false),
   canNotify: () => Promise.resolve(false),
   canGeolocate: () => Promise.resolve(false),
-  canEmbed: () => Promise.resolve(false),
+  canEmbed: (url) => Promise.resolve(
+    /^(https?:\/\/|data:text\/html(?:[;,])|blob:)/i.test(String(url || ""))
+  ),
   canDownload: () => Promise.resolve(false),
   download: () => Promise.reject(new Error('Scratch.download is not supported in FernEngine extensions')),
   translate
