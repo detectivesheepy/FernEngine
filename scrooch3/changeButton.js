@@ -6,12 +6,12 @@
 
     links.forEach(link => {
       // Change link
-      link.href = "https://lorenzo.nya.je";
+      link.href = "https://fernengine.fyi";
 
       // Change text inside
       const span = link.querySelector(".button_content_3jdgj span");
       if (span) {
-        span.textContent = "My Website";
+        span.textContent = "Back to Home";
       }
     });
   }
